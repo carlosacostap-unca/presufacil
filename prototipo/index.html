@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PresuFacil - Prototipo</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navegacion principal">
+        <div class="brand">
+          <span class="brand-mark">PF</span>
+          <div>
+            <strong>PresuFacil</strong>
+            <small>Prototipo navegable</small>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-button is-active" type="button" data-view-target="dashboard">Panel</button>
+          <button class="nav-button" type="button" data-view-target="editor">Nuevo presupuesto</button>
+          <button class="nav-button" type="button" data-view-target="preview">Vista final</button>
+          <button class="nav-button" type="button" data-view-target="saved">Guardados</button>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <section class="topbar">
+          <div>
+            <p class="eyebrow">Generador de presupuestos</p>
+            <h1>Presupuestos claros para enviar sin rehacer calculos.</h1>
+          </div>
+          <button class="primary-button" type="button" id="newBudgetButton">Nuevo presupuesto</button>
+        </section>
+
+        <section class="view is-visible" id="dashboard" aria-labelledby="dashboardTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Panel principal</p>
+              <h2 id="dashboardTitle">Resumen del trabajo</h2>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <span>Presupuestos</span>
+              <strong id="metricCount">0</strong>
+            </article>
+            <article class="metric-card">
+              <span>Total cotizado</span>
+              <strong id="metricTotal">$0</strong>
+            </article>
+            <article class="metric-card">
+              <span>Ultimo numero</span>
+              <strong id="metricLast">-</strong>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>Flujo principal</h3>
+              </div>
+              <ol class="flow-list">
+                <li>Cargar cliente y datos del presupuesto.</li>
+                <li>Agregar productos o servicios con cantidad y precio.</li>
+                <li>Aplicar descuento, recargo y vencimiento.</li>
+                <li>Revisar la vista final y guardar.</li>
+              </ol>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>Ultimo presupuesto</h3>
+              </div>
+              <div id="latestBudgetCard" class="empty-state">
+                Todavia no hay presupuestos guardados.
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="editor" aria-labelledby="editorTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Creacion</p>
+              <h2 id="editorTitle">Nuevo presupuesto</h2>
+            </div>
+            <div class="button-group">
+              <button class="secondary-button" type="button" id="loadDemoButton">Cargar ejemplo</button>
+              <button class="primary-button" type="button" id="saveBudgetButton">Guardar</button>
+            </div>
+          </div>
+
+          <form class="budget-form" id="budgetForm">
+            <div class="form-grid">
+              <label>
+                Cliente
+                <input id="clientName" name="clientName" type="text" placeholder="Ej: Ana Gomez" required>
+              </label>
+              <label>
+                Email o telefono
+                <input id="clientContact" name="clientContact" type="text" placeholder="Ej: ana@email.com">
+              </label>
+              <label>
+                Emprendimiento
+                <input id="businessName" name="businessName" type="text" placeholder="Ej: Taller Norte" value="Mi Emprendimiento">
+              </label>
+              <label>
+                Estado
+                <select id="budgetStatus" name="budgetStatus">
+                  <option value="Borrador">Borrador</option>
+                  <option value="Enviado">Enviado</option>
+                  <option value="Aceptado">Aceptado</option>
+                  <option value="Rechazado">Rechazado</option>
+                </select>
+              </label>
+              <label>
+                Fecha de emision
+                <input id="issueDate" name="issueDate" type="date">
+              </label>
+              <label>
+                Validez en dias
+                <input id="validDays" name="validDays" type="number" min="1" step="1" value="7">
+              </label>
+            </div>
+
+            <div class="items-panel">
+              <div class="panel-heading">
+                <h3>Items del presupuesto</h3>
+                <button class="secondary-button" type="button" id="addItemButton">Agregar item</button>
+              </div>
+
+              <div class="items-table" id="itemsTable" aria-label="Items del presupuesto"></div>
+            </div>
+
+            <div class="form-grid compact-grid">
+              <label>
+                Descuento (%)
+                <input id="discountPercent" name="discountPercent" type="number" min="0" max="100" step="0.01" value="0">
+              </label>
+              <label>
+                Recargo o impuesto (%)
+                <input id="taxPercent" name="taxPercent" type="number" min="0" max="100" step="0.01" value="0">
+              </label>
+              <label>
+                Observaciones
+                <input id="notes" name="notes" type="text" placeholder="Ej: Incluye materiales y mano de obra">
+              </label>
+            </div>
+          </form>
+
+          <aside class="totals-panel" aria-live="polite">
+            <div>
+              <span>Subtotal</span>
+              <strong id="subtotalValue">$0</strong>
+            </div>
+            <div>
+              <span>Descuento</span>
+              <strong id="discountValue">$0</strong>
+            </div>
+            <div>
+              <span>Recargo</span>
+              <strong id="taxValue">$0</strong>
+            </div>
+            <div class="grand-total">
+              <span>Total final</span>
+              <strong id="totalValue">$0</strong>
+            </div>
+          </aside>
+        </section>
+
+        <section class="view" id="preview" aria-labelledby="previewTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Resultado</p>
+              <h2 id="previewTitle">Vista final del presupuesto</h2>
+            </div>
+            <div class="button-group">
+              <button class="secondary-button" type="button" id="copySummaryButton">Copiar texto</button>
+              <button class="primary-button" type="button" id="printButton">Imprimir</button>
+            </div>
+          </div>
+
+          <article class="quote-preview" id="quotePreview"></article>
+        </section>
+
+        <section class="view" id="saved" aria-labelledby="savedTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Historial</p>
+              <h2 id="savedTitle">Presupuestos guardados</h2>
+            </div>
+            <button class="secondary-button" type="button" id="clearSavedButton">Limpiar guardados</button>
+          </div>
+
+          <div class="saved-list" id="savedList"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
